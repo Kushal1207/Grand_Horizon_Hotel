@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Grand Horizon Hotels - Slot Booking</title>
+<style>
+body{font-family:Arial;background:#eef2f8;margin:25px}
+nav{background:#111827;padding:15px}
+nav a{color:white;margin-right:20px}
+.row{display:flex;gap:15px;margin:15px 0}
+.field{flex:1;min-width:0}
+input,select,textarea{width:100%;padding:9px;box-sizing:border-box;margin-top:5px}
+button,.delete{padding:8px 12px;background:#172554;color:white;border:0;cursor:pointer;text-decoration:none}
+.delete{background:#dc2626}
+table{width:100%;border-collapse:collapse;background:white;margin-top:20px}
+th,td{border:1px solid #ddd;padding:9px;text-align:left}
+th{background:#93c5fd}
+</style>
+</head>
+<body>
+
+<nav>
+<a >Grand Horizon Hotels</a>
+<a href="/">Dashboard</a>
+<a href="/bookings">Slot Booking</a>
+<a href="/reports">Reports</a>
+</nav>
+
+<h2>Hotel Slot Booking</h2>
+
+<form method="POST" action="/bookings">
+<input type="hidden" name="booking_id" id="booking_id">
+
+<div class="row">
+<div class="field">Guest Name
+<input name="guest_name" id="guest_name" required></div>
+<div class="field">Email Address
+<input type="email" name="email" id="email" required></div>
+<div class="field">Phone Number
+<input name="phone" id="phone" required></div>
+</div>
+
+<div class="row">
+<div class="field">Hotel Property
+<select name="property_code" id="property_code" required>
+<option value="">Select Hotel</option>
+{% for p in properties %}
+<option value="{{ p['PROPERTY_CODE'] }}">{{ p['PROPERTY_NAME'] }}</option>
+{% endfor %}
+</select></div>
+
+<div class="field">Room Type
+<select name="room_type_code" id="room_type_code" required>
+<option value="">Select Room Type</option>
+{% for r in rooms %}
+<option value="{{ r['ROOM_TYPE_CODE'] }}">{{ r['ROOM_CATEGORY'] }}</option>
+{% endfor %}
+</select></div>
+</div>
+
+<div class="row">
+<div class="field">Check-in
+<input type="date" name="checkin_date" id="checkin_date" required></div>
+<div class="field">Check-out
+<input type="date" name="checkout_date" id="checkout_date" required></div>
+<div class="field">Adults
+<input type="number" name="adults" id="adults" value="1" min="1" required></div>
+<div class="field">Children
+<input type="number" name="children" id="children" value="0" min="0" required></div>
+<div class="field">Rooms
+<input type="number" name="rooms" id="rooms" value="1" min="1" required></div>
+</div>
+
+Special Requests
+<textarea name="special_requests_desc" id="special_requests_desc"></textarea>
+<br><br>
+<button type="submit" id="save">Create Booking</button>
+<button type="reset" onclick="clearForm()">Clear</button>
+</form>
+
+<h2>All Bookings</h2>
+
+<table>
+<tr>
+<th>ID</th><th>Guest Name</th><th>Email</th><th>Phone</th>
+<th>Branch</th><th>Check-in</th><th>Check-out</th><th>Actions</th>
+</tr>
+
+{% for b in bookings %}
+<tr>
+<td>{{ b['id'] }}</td>
+<td>{{ b['guest_name'] }}</td>
+<td>{{ b['email'] }}</td>
+<td>{{ b['phone'] }}</td>
+<td>
+{% for p in properties %}
+{% if p['PROPERTY_CODE'] == b['property_code'] %}
+{{ p['PROPERTY_NAME'] }}
+{% endif %}
+{% endfor %}
+</td>
+<td>{{ b['checkin_date'] }}</td>
+<td>{{ b['checkout_date'] }}</td>
+<td>
+<button type="button" onclick='editBooking({{ b|tojson }})'>Update</button>
+<a class="delete" href="/booking/delete/{{ b['id'] }}"
+onclick="return confirm('Delete this booking?')">Delete</a>
+</td>
+</tr>
+{% endfor %}
+</table>
+
+<script>
+function editBooking(b) {
+    ['guest_name','email','phone','property_code',
+     'checkin_date','checkout_date','room_type_code',
+     'adults','children','rooms'].forEach(function(k) {
+        document.getElementById(k).value = b[k] ?? '';
+    });
+
+    document.getElementById('special_requests_desc').value =
+        b.special_requests ?? b.special_requests_desc ?? '';
+    document.getElementById('booking_id').value = b.id;
+    document.getElementById('save').innerText = 'Update Booking';
+    window.scrollTo(0, 0);
+}
+
+function clearForm() {
+    document.getElementById('booking_id').value = '';
+    document.getElementById('save').innerText = 'Create Booking';
+}
+</script>
+
+</body>
+</html>

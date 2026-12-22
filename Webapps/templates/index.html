@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Grand Horizon Hotels</title>
+    <style>
+        body { font-family: Arial; background: #f2f5f9; margin: 25px; }
+        nav { background: #172554; color: white; padding: 15px; }
+        nav a { color: white; margin-right: 20px; }
+        .cards { display: flex; gap: 15px; margin: 20px 0; }
+        .card { background: white; padding: 20px; flex: 1; border-radius: 8px; }
+        table { width: 100%; background: white; border-collapse: collapse; }
+        th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background: #dbeafe; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <b>Grand Horizon Hotels</b> &nbsp;&nbsp;
+    <a href="/">Dashboard</a>
+    <a href="/bookings">Slot Booking</a>
+    <a href="/reports">Reports </a>
+</nav>
+
+<h2>Hotel Dashboard</h2>
+
+<div class="cards">
+    <div class="card">
+        <h3>Total Bookings</h3>
+        <h2>{{ total }}</h2>
+    </div>
+    <div class="card">
+        <h3>Total Revenue</h3>
+        <h2>{{ "%.2f"|format(revenue|float) }}</h2>
+    </div>
+    <div class="card">
+        <h3>Cancellation Rate</h3>
+        <h2>{{ "%.1f"|format(cancelled|float) }}%</h2>
+    </div>
+    <div class="card">
+        <h3>Average Rating</h3>
+        <h2>{{ "%.1f"|format(rating|float) }} / 5</h2>
+    </div>
+</div>
+
+<h3>Revenue by Property</h3>
+<table>
+    <tr>
+        <th>Branch Name</th>
+        <th>Bookings</th>
+        <th>Revenue</th>
+    </tr>
+    {% for row in properties.to_dict('records') %}
+    <tr>
+        <td>{{ row['name'] }}</td>
+        <td>{{ row['bookings'] }}</td>
+        <td>{{ "%.2f"|format(row['revenue']|float) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Top 5 Room Types</h3>
+<table>
+    <tr>
+        <th>Room Type</th>
+        <th>Revenue</th>
+    </tr>
+    {% for row in rooms.to_dict('records') %}
+    <tr>
+        <td>{{ row['name'] }}</td>
+        <td>{{ "%.2f"|format(row['revenue']|float) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Recent Bookings</h3>
+<table>
+    <tr>
+        <th>Booking ID</th>
+        <th>Branch Name</th>.
+	<th>Romm Type
+        <th>Check-in</th>
+        <th>Check-out</th>
+        <th>Amount</th>
+    </tr>
+    {% for row in recent.to_dict('records') %}
+    <tr>
+        <td>{{ row['booking_id'] }}</td>
+        <td>{{ row['property'] }}</td>
+	<td>{{ row['room_type'] }}</td>
+        <td>{{ row['checkin_date'] }}</td>
+        <td>{{ row['checkout_date'] }}</td>
+        <td>{{ "%.2f"|format(row['total_amount']|float) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p>Grand Horizon Hotels — Booking Management System</p>
+
+</body>
+</html>
